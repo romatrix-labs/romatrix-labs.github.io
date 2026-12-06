@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Romatrix Labs — tools that show what your systems will actually do</title>
+<meta name="description" content="Romatrix Labs builds developer and AI-infrastructure tools: harnessd, a mini harness for LLM agents, and RouteLM, verified routing for nginx configs.">
+<meta property="og:title" content="Romatrix Labs">
+<meta property="og:description" content="Developer and AI-infrastructure tools that show what your systems will actually do.">
+<meta property="og:url" content="https://romatrixlabs.com/">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2330'/%3E%3Cpath d='M9 23V9h7a4.5 4.5 0 0 1 0 9h-7m7 0 6 5' stroke='%23FFD84D' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F2F4F1;
+    --ink: #1B2330;
+    --ink-soft: #4A5566;
+    --miss: #A9B1BC;
+    --route: #2F5BEA;
+    --marker: #FFD84D;
+    --panel: #FFFFFF;
+    --line: #D5DAD3;
+    --display: "Bricolage Grotesque", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    font-variation-settings: "opsz" 14;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, input:focus-visible {
+    outline: 3px solid var(--route);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+
+  /* Header */
+  .top { display: flex; justify-content: space-between; align-items: center; padding-top: 26px; padding-bottom: 26px; }
+  .wordmark { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; text-decoration: none; display: inline-flex; gap: 10px; align-items: center; }
+  .wordmark svg { width: 28px; height: 28px; }
+  .top nav { display: flex; gap: 26px; font-size: 1rem; }
+  .top nav a { text-decoration: none; color: var(--ink-soft); }
+  .top nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: center; padding-top: 48px; padding-bottom: 96px; }
+  .hero h1 {
+    font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    font-weight: 800;
+    font-variation-settings: "opsz" 96;
+    margin: 0 0 24px;
+    max-width: 13ch;
+  }
+  .hero p.lede { font-size: 1.25rem; color: var(--ink-soft); max-width: 34ch; margin: 0 0 32px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+  .btn {
+    display: inline-block; padding: 13px 22px; border-radius: 999px;
+    font-weight: 600; font-size: 1rem; text-decoration: none;
+    border: 2px solid var(--ink);
+  }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn.solid:hover { background: var(--route); border-color: var(--route); }
+  .btn.ghost:hover { background: var(--ink); color: var(--paper); }
+
+  /* Resolver panel */
+  .resolver {
+    background: var(--panel);
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 8px 8px 0 var(--ink);
+    overflow: hidden;
+  }
+  .req { display: flex; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1.5px solid var(--ink); font-family: var(--mono); font-size: 0.95rem; }
+  .req .verb { font-weight: 600; color: var(--route); }
+  .req input {
+    flex: 1; min-width: 0; font: inherit; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 6px; padding: 6px 10px; background: var(--paper);
+  }
+  .req button {
+    font: 600 0.9rem var(--display); border: 0; background: var(--ink); color: var(--paper);
+    padding: 8px 14px; border-radius: 6px; cursor: pointer;
+  }
+  .req button:hover { background: var(--route); }
+  .conf { font-family: var(--mono); font-size: 0.86rem; line-height: 1.5; margin: 0; padding: 14px 0; list-style: none; }
+  .conf li {
+    display: grid; grid-template-columns: 22px 1fr; padding: 5px 20px 5px 14px;
+    border-left: 4px solid transparent; transition: color .25s, background-color .25s, border-color .25s;
+  }
+  .conf li .mark { color: var(--miss); }
+  .conf li code { white-space: pre-wrap; word-break: break-word; }
+  .conf li.dim { color: var(--miss); }
+  .conf li.check { background: #EEF2FD; border-left-color: var(--route); }
+  .conf li.match .mark { color: var(--route); }
+  .conf li.win { background: var(--marker); border-left-color: var(--ink); color: var(--ink); }
+  .conf li.win .mark { color: var(--ink); }
+  .conf .k { font-weight: 600; }
+  .conf .muted { color: var(--ink-soft); }
+  .conf li.dim .muted { color: var(--miss); }
+  .verdict { border-top: 1.5px solid var(--ink); padding: 14px 20px 16px; font-size: 0.98rem; min-height: 5.2em; }
+  .verdict strong { font-weight: 700; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 20px 18px; }
+  .presets button {
+    font: 0.82rem var(--mono); background: transparent; color: var(--ink-soft);
+    border: 1.5px dashed var(--line); border-radius: 999px; padding: 4px 10px; cursor: pointer;
+  }
+  .presets button:hover, .presets button[aria-pressed="true"] { border-style: solid; border-color: var(--ink); color: var(--ink); }
+  .caption { font-size: 0.9rem; color: var(--ink-soft); margin: 18px 4px 0; max-width: 60ch; }
+
+  /* Projects */
+  section.block { padding: 88px 0; border-top: 1.5px solid var(--ink); }
+  section.block h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem); letter-spacing: -0.025em; line-height: 1.1;
+    font-variation-settings: "opsz" 72; font-weight: 700; margin: 0 0 12px;
+  }
+  .intro { color: var(--ink-soft); max-width: 58ch; margin: 0 0 48px; }
+  .project { display: grid; grid-template-columns: 260px 1fr 180px; gap: 32px; padding: 34px 0; border-top: 1px solid var(--line); }
+  .project:last-child { border-bottom: 1px solid var(--line); }
+  .project h3 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 0; font-weight: 700; font-variation-settings: "opsz" 48; }
+  .project h3 small { display: block; font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); letter-spacing: 0; margin-top: 6px; }
+  .project p { margin: 0 0 12px; max-width: 62ch; }
+  .project ul { margin: 0; padding-left: 1.1em; color: var(--ink-soft); max-width: 62ch; }
+  .project ul li { margin: 4px 0; }
+  .status { font-size: 0.95rem; }
+  .status .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 600; margin-bottom: 10px; }
+  .status .pill.live { background: var(--marker); }
+  .status a { display: block; color: var(--route); font-weight: 600; text-underline-offset: 4px; }
+
+  /* About */
+  .about { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+  .about p { margin: 0 0 16px; max-width: 54ch; }
+  .principles { margin: 0; padding: 0; list-style: none; }
+  .principles li { padding: 16px 0; border-top: 1px solid var(--line); }
+  .principles li:last-child { border-bottom: 1px solid var(--line); }
+  .principles b { display: block; font-size: 1.15rem; margin-bottom: 2px; }
+  .principles span { color: var(--ink-soft); }
+
+  /* Contact / footer */
+  .contact { background: var(--ink); color: var(--paper); padding: 80px 0; }
+  .contact h2 { color: var(--paper); font-size: clamp(1.9rem, 3.4vw, 2.6rem); letter-spacing: -0.025em; margin: 0 0 12px; font-weight: 700; }
+  .contact p { color: #C3CAD4; max-width: 52ch; margin: 0 0 28px; }
+  .contact .btn { border-color: var(--paper); }
+  .contact .btn.solid { background: var(--marker); color: var(--ink); border-color: var(--marker); }
+  .contact .btn.solid:hover { background: var(--paper); border-color: var(--paper); }
+  .contact .btn.ghost { color: var(--paper); }
+  .contact .btn.ghost:hover { background: var(--paper); color: var(--ink); }
+  footer { background: var(--ink); color: #8D97A6; font-size: 0.9rem; padding: 0 0 36px; }
+  footer .wrap { border-top: 1px solid #333E50; padding-top: 22px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; gap: 44px; padding-top: 24px; }
+    .project { grid-template-columns: 1fr; gap: 14px; }
+    .about { grid-template-columns: 1fr; gap: 32px; }
+    .top nav a.hide-sm { display: none; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 0 18px; }
+    .resolver { box-shadow: 5px 5px 0 var(--ink); }
+    .conf { font-size: 0.78rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .conf li { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="wordmark" href="#top" aria-label="Romatrix Labs home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#1B2330"/><path d="M9 23V9h7a4.5 4.5 0 0 1 0 9h-7m7 0 6 5" stroke="#FFD84D" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Romatrix Labs
+  </a>
+  <nav aria-label="Main">
+    <a href="#projects">Projects</a>
+    <a class="hide-sm" href="#about">About</a>
+    <a href="https://github.com/romatrix-labs">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div>
+      <h1>See what your systems will actually do.</h1>
+      <p class="lede">Romatrix Labs builds developer and AI-infrastructure tools that check behaviour before it reaches production.</p>
+      <div class="actions">
+        <a class="btn solid" href="#projects">See our projects</a>
+        <a class="btn ghost" href="https://github.com/romatrix-labs">Follow on GitHub</a>
+      </div>
+    </div>
+
+    <div>
+      <div class="resolver" aria-labelledby="resolver-title">
+        <form class="req" id="reqForm">
+          <span class="verb" id="resolver-title">GET</span>
+          <label for="path" class="sr-only" style="position:absolute;left:-9999px">Request path</label>
+          <input id="path" name="path" value="/api/v2/users" spellcheck="false" autocomplete="off">
+          <button type="submit">Route it</button>
+        </form>
+        <ol class="conf" id="conf" aria-label="nginx server block"></ol>
+        <div class="verdict" id="verdict" aria-live="polite"></div>
+        <div class="presets" role="group" aria-label="Try another path">
+          <button type="button" data-path="/api/v2/users">/api/v2/users</button>
+          <button type="button" data-path="/api/users">/api/users</button>
+          <button type="button" data-path="/static/app.js">/static/app.js</button>
+          <button type="button" data-path="/api">/api</button>
+          <button type="button" data-path="/pricing">/pricing</button>
+        </div>
+      </div>
+      <p class="caption">The longest matching prefix doesn't always win in nginx. This panel follows nginx's real matching order, the same rules the RouteLM simulator is built on.</p>
+    </div>
+  </div>
+
+  <section class="block" id="projects" aria-labelledby="projects-h">
+    <div class="wrap">
+      <h2 id="projects-h">What we're building</h2>
+      <p class="intro">Each project starts from the same question: can a machine tell you, ahead of time and with evidence, what a system or an agent is going to do?</p>
+
+      <article class="project">
+        <h3>harnessd<small>A mini harness for LLM agents</small></h3>
+        <div>
+          <p>An open-source runtime that keeps an agent's actions in check: which tools it can call, what they cost, and whether the result is right.</p>
+          <ul>
+            <li>Tool registry with a permission layer for every call</li>
+            <li>Verifier step that checks results before they're accepted</li>
+            <li>Cost tracking and full trace logs for each run</li>
+            <li>Built on Python and FastAPI</li>
+          </ul>
+        </div>
+        <div class="status">
+          <span class="pill live">Open source</span>
+          <a href="https://github.com/romatrix-labs/harnessd">View on GitHub</a>
+        </div>
+      </article>
+
+      <article class="project">
+        <h3>RouteLM<small>Verified routing for nginx configs</small></h3>
+        <div>
+          <p>A deterministic nginx routing simulator, a specialised model trained on its verified output, and RouteBench, a public benchmark for routing questions.</p>
+          <ul>
+            <li>Simulator agrees with real nginx on every held-out test config so far</li>
+            <li>Aimed at teams migrating off ingress-nginx who need to know nothing broke</li>
+            <li>RouteBench results for frontier models coming soon</li>
+          </ul>
+        </div>
+        <div class="status">
+          <span class="pill">In research</span>
+        </div>
+      </article>
+
+      <article class="project">
+        <h3>Trafficlight<small>Semantic diff for nginx configs</small></h3>
+        <div>
+          <p>A command-line tool that compares two nginx configs by what they route, not by their text, and flags locations that can never be reached.</p>
+          <ul>
+            <li>Runs in CI to catch routing changes in review</li>
+            <li>Apache 2.0 licensed</li>
+          </ul>
+        </div>
+        <div class="status">
+          <span class="pill">Coming soon</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block" id="about" aria-labelledby="about-h">
+    <div class="wrap about">
+      <div>
+        <h2 id="about-h">About the lab</h2>
+        <p>Romatrix Labs is a four-person founding team based in Delhi NCR. We work on the layer between configuration and behaviour, where small changes cause outages that are hard to trace.</p>
+        <p>We ship in the open where we can, and we publish our benchmarks so others can check our claims.</p>
+      </div>
+      <ul class="principles">
+        <li><b>Prove it, then ship it</b><span>Every tool comes with a way to check that it's right.</span></li>
+        <li><b>Deterministic first</b><span>Use exact simulation where it exists, and models only where it doesn't.</span></li>
+        <li><b>Small and sharp</b><span>Tools that do one job well and fit into the workflow you already have.</span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="contact" aria-labelledby="contact-h">
+  <div class="wrap">
+    <h2 id="contact-h">Work with us</h2>
+    <p>Migrating routing configs, running agents in production, or interested in what we're building? Open an issue or start a conversation on GitHub.</p>
+    <div class="actions">
+      <a class="btn solid" href="https://github.com/romatrix-labs">Go to GitHub</a>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <span>© 2026 Romatrix Labs</span>
+    <span>Delhi NCR, India</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // nginx location matching, in nginx's real order:
+  // 1) exact (=) match wins immediately
+  // 2) remember the longest prefix match; if it is ^~, it wins
+  // 3) otherwise test regex locations in file order; first match wins
+  // 4) otherwise the longest prefix wins
+  var locs = [
+    { mod: "=",  path: "/api",     body: "return 301 /api/;",              target: "a redirect to /api/" },
+    { mod: "^~", path: "/static/", body: "root /srv/assets;",              target: "static files" },
+    { mod: "~",  path: "^/api/v[0-9]+/", re: /^\/api\/v[0-9]+\//, body: "proxy_pass http://api_versioned;", target: "the api_versioned upstream" },
+    { mod: "",   path: "/api/",    body: "proxy_pass http://api_legacy;",  target: "the api_legacy upstream" },
+    { mod: "",   path: "/",        body: "try_files $uri /index.html;",    target: "the front-end app" }
+  ];
+
+  var conf = document.getElementById("conf");
+  var verdict = document.getElementById("verdict");
+  var form = document.getElementById("reqForm");
+  var input = document.getElementById("path");
+  var presetBtns = document.querySelectorAll(".presets button");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timers = [];
+
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+  locs.forEach(function (l, i) {
+    var li = document.createElement("li");
+    li.id = "loc" + i;
+    li.innerHTML = '<span class="mark" aria-hidden="true">·</span><code><span class="k">location</span> ' +
+      (l.mod ? esc(l.mod) + " " : "") + esc(l.path) + ' <span class="muted">{ ' + esc(l.body) + ' }</span></code>';
+    conf.appendChild(li);
+  });
+
+  function resolve(p) {
+    var steps = [];
+    // exact
+    for (var i = 0; i < locs.length; i++) {
+      if (locs[i].mod !== "=") continue;
+      if (p === locs[i].path) {
+        steps.push({ i: i, s: "win", note: "Exact match on <code>= " + esc(locs[i].path) + "</code>. nginx stops searching right away." });
+        return { steps: steps, win: i };
+      }
+      steps.push({ i: i, s: "miss", note: "Not an exact match for <code>" + esc(locs[i].path) + "</code>." });
+    }
+    // prefixes
+    var best = -1;
+    for (var j = 0; j < locs.length; j++) {
+      var l = locs[j];
+      if (l.mod !== "" && l.mod !== "^~") continue;
+      if (p.indexOf(l.path) === 0) {
+        if (best < 0 || l.path.length > locs[best].path.length) best = j;
+        steps.push({ i: j, s: "match", note: "Prefix <code>" + esc(l.path) + "</code> matches. Remembered as a candidate." });
+      } else {
+        steps.push({ i: j, s: "miss", note: "Prefix <code>" + esc(l.path) + "</code> doesn't match." });
+      }
+    }
+    if (best >= 0 && locs[best].mod === "^~") {
+      steps.push({ i: best, s: "win", note: "Longest prefix is <code>^~ " + esc(locs[best].path) + "</code>, so regex checks are skipped." });
+      return { steps: steps, win: best };
+    }
+    // regex
+    for (var k = 0; k < locs.length; k++) {
+      if (locs[k].mod !== "~") continue;
+      if (locs[k].re.test(p)) {
+        steps.push({ i: k, s: "win", note: "Regex <code>" + esc(locs[k].path) + "</code> matches. Regex beats the longest prefix" + (best >= 0 ? " <code>" + esc(locs[best].path) + "</code>" : "") + "." });
+        return { steps: steps, win: k };
+      }
+      steps.push({ i: k, s: "miss", note: "Regex <code>" + esc(locs[k].path) + "</code> doesn't match." });
+    }
+    if (best >= 0) {
+      steps.push({ i: best, s: "win", note: "No regex matched, so the longest prefix <code>" + esc(locs[best].path) + "</code> wins." });
+      return { steps: steps, win: best };
+    }
+    return { steps: steps, win: -1 };
+  }
+
+  function clearState() {
+    timers.forEach(clearTimeout); timers = [];
+    Array.prototype.forEach.call(conf.children, function (li) {
+      li.className = ""; li.querySelector(".mark").textContent = "·";
+    });
+  }
+
+  function paint(step) {
+    var li = conf.children[step.i];
+    li.classList.remove("check");
+    if (step.s === "miss") { li.classList.add("dim"); li.querySelector(".mark").textContent = "×"; }
+    if (step.s === "match") { li.classList.add("match"); li.querySelector(".mark").textContent = "✓"; }
+    if (step.s === "win") { li.className = "win"; li.querySelector(".mark").textContent = "▶"; }
+  }
+
+  function finalText(p, r) {
+    if (r.win < 0) return "No location matches <code>" + esc(p) + "</code>.";
+    return "<strong>" + esc(p) + "</strong> is served by " + locs[r.win].target + ".";
+  }
+
+  function run(p) {
+    clearState();
+    if (!p || p.charAt(0) !== "/") {
+      verdict.innerHTML = "Enter a path that starts with <code>/</code>, for example <code>/api/v2/users</code>.";
+      return;
+    }
+    Array.prototype.forEach.call(presetBtns, function (b) { b.setAttribute("aria-pressed", b.dataset.path === p ? "true" : "false"); });
+    var r = resolve(p);
+    if (reduce) {
+      r.steps.forEach(paint);
+      verdict.innerHTML = r.steps[r.steps.length - 1].note + "<br>" + finalText(p, r);
+      return;
+    }
+    var delay = 0;
+    r.steps.forEach(function (step) {
+      timers.push(setTimeout(function () {
+        conf.children[step.i].classList.add("check");
+        verdict.innerHTML = step.note;
+      }, delay));
+      delay += 420;
+      timers.push(setTimeout(function () { paint(step); }, delay));
+      delay += 180;
+    });
+    timers.push(setTimeout(function () {
+      verdict.innerHTML = r.steps[r.steps.length - 1].note + "<br>" + finalText(p, r);
+    }, delay));
+  }
+
+  form.addEventListener("submit", function (e) { e.preventDefault(); run(input.value.trim()); });
+  Array.prototype.forEach.call(presetBtns, function (b) {
+    b.addEventListener("click", function () { input.value = b.dataset.path; run(b.dataset.path); });
+  });
+  run(input.value);
+})();
+</script>
+</body>
+</html>
