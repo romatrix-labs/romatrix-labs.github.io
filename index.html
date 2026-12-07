@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Romatrix Labs — tools that show what your systems will actually do</title>
-<meta name="description" content="Romatrix Labs builds developer and AI-infrastructure tools: harnessd, a mini harness for LLM agents, and RouteLM, verified routing for nginx configs.">
+<title>Trafficlight by Romatrix Labs — see which requests an nginx change reroutes</title>
+<meta name="description" content="Trafficlight diffs two nginx configs by behaviour: every request that routes differently, with a severity and a witness request. Open source, built on a simulator verified against real nginx.">
 <meta property="og:title" content="Romatrix Labs">
-<meta property="og:description" content="Developer and AI-infrastructure tools that show what your systems will actually do.">
+<meta property="og:description" content="Know which requests your nginx change reroutes, before you deploy.">
 <meta property="og:url" content="https://romatrixlabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://romatrixlabs.com/social-website.png">
@@ -142,6 +142,12 @@
   .status { font-size: 0.95rem; }
   .status .pill { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1.5px solid var(--ink); font-weight: 600; margin-bottom: 10px; }
   .status .pill.live { background: var(--marker); }
+  .install { margin: 20px 0 4px; padding: 14px 16px; background: var(--ink); color: var(--paper); border-radius: 10px; font: 13px/1.6 'JetBrains Mono', monospace; overflow-x: auto; white-space: pre; }
+  .install .pr { color: var(--miss); user-select: none; }
+  .hero > div { min-width: 0; }
+  .install { max-width: 100%; }
+  .proof { font-size: 14px; color: var(--ink-soft); margin-top: 14px; }
+  .lede code { font-family: 'JetBrains Mono', monospace; font-size: .9em; }
   .status a { display: block; color: var(--route); font-weight: 600; text-underline-offset: 4px; }
 
   /* About */
@@ -199,12 +205,20 @@
 <main id="top">
   <div class="wrap hero">
     <div>
-      <h1>See what your systems will actually do.</h1>
-      <p class="lede">Romatrix Labs builds developer and AI-infrastructure tools that check behaviour before it reaches production.</p>
+      <h1>Know which requests your nginx change reroutes, before you deploy.</h1>
+      <p class="lede"><code>nginx -t</code> tells you a config parses. Trafficlight tells you where traffic will go: every request that routes differently between two configs, with a severity and an example request for each.</p>
+<pre class="install"><span class="pr">$</span> pip install nginx-trafficlight
+<span class="pr">$</span> trafficlight diff old.conf new.conf
+
+  Analyzed 90 requests · 100.0% match-edge coverage
+  ✗ D1   location /api/v2/  location match changed
+  ✗ D12  location /admin/   auth_request dropped
+  ✗ D2   location /api/v2/  upstream api_v2 -> api_v1</pre>
       <div class="actions">
-        <a class="btn solid" href="#projects">See our projects</a>
-        <a class="btn ghost" href="https://github.com/romatrix-labs">Follow on GitHub</a>
+        <a class="btn solid" href="https://github.com/romatrix-labs/trafficlight">Try Trafficlight</a>
+        <a class="btn ghost" href="mailto:romatrixlabs@gmail.com?subject=nginx%20migration">Talk to us about your migration</a>
       </div>
+      <p class="proof">The engine agrees with real nginx on 100% of differential test probes. <a href="https://github.com/romatrix-labs/trafficlight/blob/main/FIDELITY.md">Read how we measure it</a>.</p>
     </div>
 
     <div>
@@ -225,7 +239,7 @@
           <button type="button" data-path="/pricing">/pricing</button>
         </div>
       </div>
-      <p class="caption">The longest matching prefix doesn't always win in nginx. This panel follows nginx's real matching order, the same rules the RouteLM simulator is built on.</p>
+      <p class="caption">The longest matching prefix doesn't always win in nginx. This panel follows nginx's real matching order, the same rules the Trafficlight engine is built on.</p>
     </div>
   </div>
 
@@ -233,6 +247,40 @@
     <div class="wrap">
       <h2 id="projects-h">What we're building</h2>
       <p class="intro">Each project starts from the same question: can a machine tell you, ahead of time and with evidence, what a system or an agent is going to do?</p>
+
+      <article class="project">
+        <h3>Trafficlight<small>Semantic diff for nginx configs</small></h3>
+        <div>
+          <p>A command-line tool that compares two nginx configs by what they route, not by their text, and flags locations that can never be reached.</p>
+          <ul>
+            <li>Every difference classified by severity, with a witness request</li>
+            <li>Exits non-zero above a severity you set, with a ready GitHub Action for CI</li>
+            <li>Directives it can't evaluate are reported as not verified, never assumed safe</li>
+            <li>Apache 2.0 licensed</li>
+          </ul>
+        </div>
+        <div class="status">
+          <span class="pill live">Live · v0.1.0</span>
+          <a href="https://github.com/romatrix-labs/trafficlight">View on GitHub</a>
+          <a href="https://pypi.org/project/nginx-trafficlight/">View on PyPI</a>
+        </div>
+      </article>
+
+      <article class="project">
+        <h3>RouteLM<small>Verified routing for nginx configs</small></h3>
+        <div>
+          <p>The deterministic nginx routing simulator behind Trafficlight, and RouteBench, a benchmark for routing questions that frontier models and migration tools can be checked against.</p>
+          <ul>
+            <li>Agrees with real nginx on every held-out test config so far</li>
+            <li>Models ingress-nginx's own location rendering, for teams migrating off it</li>
+            <li>Post-migration equivalence reports for teams who need to know nothing broke</li>
+          </ul>
+        </div>
+        <div class="status">
+          <span class="pill">Talk to us</span>
+          <a href="mailto:romatrixlabs@gmail.com?subject=RouteLM">Email us</a>
+        </div>
+      </article>
 
       <article class="project">
         <h3>harnessd<small>A mini harness for LLM agents</small></h3>
@@ -248,35 +296,6 @@
         <div class="status">
           <span class="pill live">Open source</span>
           <a href="https://github.com/romatrix-labs/harnessd">View on GitHub</a>
-        </div>
-      </article>
-
-      <article class="project">
-        <h3>RouteLM<small>Verified routing for nginx configs</small></h3>
-        <div>
-          <p>A deterministic nginx routing simulator, a specialised model trained on its verified output, and RouteBench, a public benchmark for routing questions.</p>
-          <ul>
-            <li>Simulator agrees with real nginx on every held-out test config so far</li>
-            <li>Aimed at teams migrating off ingress-nginx who need to know nothing broke</li>
-            <li>RouteBench results for frontier models coming soon</li>
-          </ul>
-        </div>
-        <div class="status">
-          <span class="pill">In research</span>
-        </div>
-      </article>
-
-      <article class="project">
-        <h3>Trafficlight<small>Semantic diff for nginx configs</small></h3>
-        <div>
-          <p>A command-line tool that compares two nginx configs by what they route, not by their text, and flags locations that can never be reached.</p>
-          <ul>
-            <li>Runs in CI to catch routing changes in review</li>
-            <li>Apache 2.0 licensed</li>
-          </ul>
-        </div>
-        <div class="status">
-          <span class="pill">Coming soon</span>
         </div>
       </article>
     </div>
@@ -301,7 +320,7 @@
 <section class="contact" aria-labelledby="contact-h">
   <div class="wrap">
     <h2 id="contact-h">Work with us</h2>
-    <p>Migrating routing configs, running agents in production, or interested in what we're building? Email us at <a href="mailto:romatrixlabs@gmail.com">romatrixlabs@gmail.com</a>, or open an issue on GitHub.</p>
+    <p>Migrating off ingress-nginx, or changing nginx routing you can't afford to get wrong? Email us at <a href="mailto:romatrixlabs@gmail.com">romatrixlabs@gmail.com</a>, or open an issue on GitHub.</p>
     <div class="actions">
       <a class="btn solid" href="mailto:romatrixlabs@gmail.com">Email us</a>
       <a class="btn ghost" href="https://github.com/romatrix-labs">Go to GitHub</a>
