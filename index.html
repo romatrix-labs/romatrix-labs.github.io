@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trafficlight by Romatrix Labs — see which requests an nginx change reroutes</title>
-<meta name="description" content="Trafficlight diffs two nginx configs by behaviour: every request that routes differently, with a severity and a witness request. Open source, built on a simulator verified against real nginx.">
-<meta property="og:title" content="Romatrix Labs">
-<meta property="og:description" content="Know which requests your nginx change reroutes, before you deploy.">
+<title>Trafficlight: check your Ingress files before you leave ingress-nginx</title>
+<meta name="description" content="A free command-line tool that lists the ingress-nginx annotations that don't carry over to Gateway API by themselves, most serious first.">
+<meta property="og:title" content="Trafficlight by Romatrix Labs">
+<meta property="og:description" content="Leaving ingress-nginx? See which settings need a decision first.">
 <meta property="og:url" content="https://romatrixlabs.com/">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://romatrixlabs.com/social-website.png">
@@ -216,6 +216,62 @@
   @media (prefers-reduced-motion: reduce) {
     .conf li { transition: none; }
   }
+
+  /* Migration homepage */
+  html { scroll-behavior: smooth; }
+  .btn, .copy, .path a.btn { min-height: 44px; }
+  .hero h1 { max-width: 17ch; text-wrap: balance; }
+  .hero { padding-bottom: 80px; }
+  .cmd { display: flex; align-items: stretch; background: var(--ink); color: var(--paper); border-radius: 10px; overflow: hidden; margin: 0 0 18px; max-width: 480px; }
+  .cmd code { flex: 1; min-width: 0; padding: 15px 16px; font: 15px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .cmd .pr { color: var(--miss); user-select: none; }
+  .copy { font: 600 0.92rem var(--display); border: 0; border-left: 1px solid #3A4557; background: transparent; color: var(--marker); padding: 0 18px; cursor: pointer; min-width: 84px; }
+  .copy:hover { background: #2A3444; }
+  .copy:focus-visible { outline-offset: -4px; outline-color: var(--marker); }
+  .out { background: var(--panel); border: 1.5px solid var(--ink); border-radius: 14px; box-shadow: 8px 8px 0 var(--ink); overflow: hidden; }
+  .out .run { font: 600 0.88rem/1.5 var(--mono); padding: 15px 20px; border-bottom: 1.5px solid var(--ink); margin: 0; overflow-wrap: anywhere; }
+  .out ul { list-style: none; margin: 0; padding: 0; }
+  .out li { padding: 14px 20px; border-bottom: 1px solid var(--line); font-size: 1rem; line-height: 1.45; }
+  .out li:last-child { border-bottom: 0; }
+  .out .sev { font: 600 0.76rem var(--mono); padding: 2px 7px; border-radius: 4px; background: var(--marker); margin-right: 8px; }
+  .out .sev.high { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink); }
+  .out li code { font: 600 0.9rem var(--mono); overflow-wrap: anywhere; }
+  .out li p { margin: 5px 0 0; color: var(--ink-soft); }
+  .steps { list-style: none; margin: 40px 0 0; padding: 0; }
+  .steps > li { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px; padding: 30px 0; border-top: 1px solid var(--line); }
+  .steps h3 { margin: 0; font-size: 1.45rem; letter-spacing: -0.02em; line-height: 1.2; }
+  .steps p { margin: 0 0 14px; max-width: 60ch; }
+  .steps p:last-child { margin-bottom: 0; }
+  .steps .cmd { max-width: 740px; margin-bottom: 14px; }
+  p code, li code { font-family: var(--mono); font-size: 0.88em; }
+  .limits { margin: 14px 0 0; padding: 26px 28px; background: var(--panel); border-left: 6px solid var(--marker); }
+  .limits h3 { margin: 0 0 8px; font-size: 1.2rem; }
+  .limits p { margin: 0; max-width: 72ch; }
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 36px; }
+  .path { display: flex; flex-direction: column; align-items: flex-start; }
+  .path h3 { font-size: 1.6rem; letter-spacing: -0.02em; margin: 0 0 10px; }
+  .path p { margin: 0 0 22px; max-width: 46ch; }
+  .path .btn { margin-top: auto; }
+  .engine { display: grid; grid-template-columns: 1fr 1.1fr; gap: 56px; align-items: start; }
+  .engine > div { min-width: 0; }
+  .engine p { max-width: 50ch; margin: 0 0 16px; }
+  .engine p.caption { margin: 22px 4px 0; max-width: 60ch; }
+  .nb { white-space: nowrap; }
+  .also { margin: 0; max-width: 70ch; color: var(--ink-soft); }
+  section.block.small { padding: 44px 0; }
+  @media (max-width: 900px) {
+    .steps > li, .paths, .engine { grid-template-columns: minmax(0, 1fr); }
+    .steps > li { gap: 14px; }
+    .paths { gap: 40px; } .engine { gap: 36px; }
+    section.block { padding: 60px 0; }
+  }
+  @media (max-width: 480px) {
+    .cmd code { font-size: 13px; padding: 14px 12px; }
+    .copy { padding: 0 12px; min-width: 70px; }
+    .out { box-shadow: 5px 5px 0 var(--ink); }
+    .limits { padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
@@ -226,8 +282,8 @@
     Romatrix Labs
   </a>
   <nav aria-label="Main">
-    <a href="#projects">Projects</a>
-    <a class="hide-sm" href="#about">About</a>
+    <a href="#start">Get started</a>
+    <a class="hide-sm" href="#paths">For teams</a>
     <a href="https://github.com/romatrix-labs">GitHub</a>
   </nav>
 </header>
@@ -235,23 +291,78 @@
 <main id="top">
   <div class="wrap hero">
     <div>
-      <h1>Know which requests your nginx change reroutes, before you deploy.</h1>
-      <p class="lede"><code>nginx -t</code> tells you a config parses. Trafficlight tells you where traffic will go: every request that routes differently between two configs, with a severity and an example request for each.</p>
-<pre class="install"><span class="pr">$</span> pip install nginx-trafficlight
-<span class="pr">$</span> trafficlight diff old.conf new.conf
-
-  Analyzed 90 requests · 100.0% match-edge coverage
-  ✗ D1   location /api/v2/  location match changed
-  ✗ D12  location /admin/   auth_request dropped
-  ✗ D2   location /api/v2/  upstream api_v2 -> api_v1</pre>
+      <h1>Leaving <span class="nb">ingress-nginx?</span> See what needs a decision first.</h1>
+      <p class="lede">Trafficlight reads your Ingress files and lists the annotations that don't carry over to Gateway API by themselves, most serious first. It's free and runs on your own machine.</p>
+      <div class="cmd"><code><span class="pr">$ </span><span class="txt">pip install nginx-trafficlight</span></code><button class="copy" type="button" aria-label="Copy command: pip install nginx-trafficlight">Copy</button></div>
       <div class="actions">
-        <a class="btn solid" href="https://github.com/romatrix-labs/trafficlight">Try Trafficlight</a>
-        <a class="btn ghost" href="mailto:romatrixlabs@gmail.com?subject=nginx%20migration">Talk to us about your migration</a>
+        <a class="btn solid" href="#start">Get started</a>
+        <a class="btn ghost" href="#paths">Have us check your move</a>
       </div>
-      <p class="proof">The engine agrees with real nginx on 100% of differential test probes. <a href="https://github.com/romatrix-labs/trafficlight/blob/main/FIDELITY.md">Read how we measure it</a>.</p>
     </div>
-
     <div>
+      <div class="out" role="group" aria-label="Example audit result">
+        <p class="run">trafficlight audit --ingress shop.yaml</p>
+        <ul>
+          <li><span class="sev">CRITICAL</span><code>whitelist-source-range</code><p>Your IP allow-list. If it gets dropped, anyone can reach the service.</p></li>
+          <li><span class="sev">CRITICAL</span><code>rewrite-target: /$2</code><p>Capture groups don't translate, so your app receives the wrong path.</p></li>
+          <li><span class="sev">CRITICAL</span><code>configuration-snippet</code><p>Raw nginx config. Someone has to read it and rebuild it by hand.</p></li>
+          <li><span class="sev high">HIGH</span><code>use-regex</code><p>Switches every path on the same host to regex, not only this one.</p></li>
+        </ul>
+      </div>
+      <p class="caption">Findings from a two-Ingress example, with the explanations shortened.</p>
+    </div>
+  </div>
+
+  <section class="block" id="start" aria-labelledby="start-h">
+    <div class="wrap">
+      <h2 id="start-h">Get started</h2>
+      <ol class="steps">
+        <li><h3>1. Install it</h3><div>
+          <div class="cmd"><code><span class="pr">$ </span><span class="txt">pip install nginx-trafficlight</span></code><button class="copy" type="button" aria-label="Copy command: pip install nginx-trafficlight">Copy</button></div>
+          <p>You need Python 3.10 or newer.</p></div></li>
+        <li><h3>2. Check your Ingress files</h3><div>
+          <p>Point it at a folder of YAML files:</p>
+          <div class="cmd"><code><span class="pr">$ </span><span class="txt">trafficlight audit --ingress k8s/</span></code><button class="copy" type="button" aria-label="Copy command: trafficlight audit --ingress k8s/">Copy</button></div>
+          <p>Or check what's running in your cluster now:</p>
+          <div class="cmd"><code><span class="pr">$ </span><span class="txt">kubectl get ingress -A -o yaml | trafficlight audit --ingress -</span></code><button class="copy" type="button" aria-label="Copy command: kubectl get ingress -A -o yaml | trafficlight audit --ingress -">Copy</button></div></div></li>
+        <li><h3>3. Read the result</h3><div>
+          <p>Start with the critical findings. Each one names the Ingress, the annotation and why it needs attention.</p>
+          <p>In CI, the command exits with code 1 when it finds anything high or critical. Use <code>--gate</code> to change that level.</p></div></li>
+      </ol>
+      <div class="limits">
+        <h3>What a clean result doesn't prove</h3>
+        <p>The audit reads your files and sends no requests, so it can miss a problem. It checks against Gateway API, not Traefik or other Ingress controllers. Always test your real routes before you switch.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="paths" aria-labelledby="paths-h">
+    <div class="wrap">
+      <h2 id="paths-h">Choose how to use it</h2>
+      <div class="paths">
+        <div class="path">
+          <h3>Run it yourself</h3>
+          <p>The tool is open source under Apache 2.0. Use it on as many clusters as you like, or add it to CI with the GitHub Action.</p>
+          <a class="btn solid" href="https://github.com/romatrix-labs/trafficlight">View on GitHub</a>
+        </div>
+        <div class="path">
+          <h3>Check your move with us</h3>
+          <p>Tell us which controller you're moving to and what worries you most. We'll help you work out which routes to test first. Please leave out secrets and private hostnames.</p>
+          <a class="btn ghost" href="mailto:romatrixlabs@gmail.com?subject=Checking%20our%20move%20off%20ingress-nginx">Email us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="engine" aria-labelledby="engine-h">
+    <div class="wrap engine">
+      <div>
+        <h2 id="engine-h">Changing an nginx config instead?</h2>
+        <p><code>nginx -t</code> only tells you that a config parses. <code>trafficlight diff</code> shows which requests go somewhere else after the change, with an example request for each.</p>
+        <div class="cmd"><code><span class="pr">$ </span><span class="txt">trafficlight diff old.conf new.conf</span></code><button class="copy" type="button" aria-label="Copy command: trafficlight diff old.conf new.conf">Copy</button></div>
+        <p>We tested its engine against real nginx 1.28.3. It gave the same answer on all 3,294 comparable requests from 128 public configs. <a href="https://github.com/romatrix-labs/trafficlight/blob/main/FIDELITY.md">See how we measured it</a>.</p>
+      </div>
+      <div>
       <div class="resolver" aria-labelledby="resolver-title">
         <form class="req" id="reqForm">
           <span class="verb" id="resolver-title">GET</span>
@@ -269,92 +380,22 @@
           <button type="button" data-path="/pricing">/pricing</button>
         </div>
       </div>
-      <p class="caption">The longest matching prefix doesn't always win in nginx. This panel follows nginx's real matching order, the same rules the Trafficlight engine is built on.</p>
-    </div>
-  </div>
-
-  <section class="block" id="projects" aria-labelledby="projects-h">
-    <div class="wrap">
-      <h2 id="projects-h">What we're building</h2>
-      <p class="intro">Each project starts from the same question: can a machine tell you, ahead of time and with evidence, what a system or an agent is going to do?</p>
-
-      <article class="project">
-        <h3>Trafficlight<small>Semantic diff for nginx configs</small></h3>
-        <div>
-          <p>A command-line tool that compares two nginx configs by what they route, not by their text, and flags locations that can never be reached.</p>
-          <ul>
-            <li>Every difference classified by severity, with a witness request</li>
-            <li>Exits non-zero above a severity you set, with a ready GitHub Action for CI</li>
-            <li>Directives it can't evaluate are reported as not verified, never assumed safe</li>
-            <li>Apache 2.0 licensed</li>
-          </ul>
-        </div>
-        <div class="status">
-          <span class="pill live">Live · v0.1.0</span>
-          <a href="https://github.com/romatrix-labs/trafficlight">View on GitHub</a>
-          <a href="https://pypi.org/project/nginx-trafficlight/">View on PyPI</a>
-        </div>
-      </article>
-
-      <article class="project">
-        <h3>RouteLM<small>Verified routing for nginx configs</small></h3>
-        <div>
-          <p>The deterministic nginx routing simulator behind Trafficlight, and RouteBench, a benchmark for routing questions that frontier models and migration tools can be checked against.</p>
-          <ul>
-            <li>Agrees with real nginx on every held-out test config so far</li>
-            <li>Models ingress-nginx's own location rendering, for teams migrating off it</li>
-            <li>Post-migration equivalence reports for teams who need to know nothing broke</li>
-          </ul>
-        </div>
-        <div class="status">
-          <span class="pill">Talk to us</span>
-          <a href="mailto:romatrixlabs@gmail.com?subject=RouteLM">Email us</a>
-        </div>
-      </article>
-
-      <article class="project">
-        <h3>harnessd<small>A mini harness for LLM agents</small></h3>
-        <div>
-          <p>An open-source runtime that keeps an agent's actions in check: which tools it can call, what they cost, and whether the result is right.</p>
-          <ul>
-            <li>Tool registry with a permission layer for every call</li>
-            <li>Verifier step that checks results before they're accepted</li>
-            <li>Cost tracking and full trace logs for each run</li>
-            <li>Built on Python and FastAPI</li>
-          </ul>
-        </div>
-        <div class="status">
-          <span class="pill live">Open source</span>
-          <a href="https://github.com/romatrix-labs/harnessd">View on GitHub</a>
-        </div>
-      </article>
+      <p class="caption">The longest matching prefix doesn't always win in nginx. This panel follows nginx's real matching order, the same order the Trafficlight engine uses.</p>
+      </div>
     </div>
   </section>
 
-  <section class="block" id="about" aria-labelledby="about-h">
-    <div class="wrap about">
-      <div>
-        <h2 id="about-h">About the lab</h2>
-        <p>Romatrix Labs works on the layer between configuration and behaviour, where small changes cause outages that are hard to trace.</p>
-        <p>We ship in the open where we can, and we publish our benchmarks so others can check our claims.</p>
-      </div>
-      <ul class="principles">
-        <li><b>Prove it, then ship it</b><span>Every tool comes with a way to check that it's right.</span></li>
-        <li><b>Deterministic first</b><span>Use exact simulation where it exists, and models only where it doesn't.</span></li>
-        <li><b>Small and sharp</b><span>Tools that do one job well and fit into the workflow you already have.</span></li>
-      </ul>
+  <section class="block small" aria-label="Other projects">
+    <div class="wrap">
+      <p class="also">Also from Romatrix Labs: <a href="https://github.com/romatrix-labs/harnessd">harnessd</a>, a small open-source harness for LLM agents with tool permissions and trace logs. It's in early development and not ready for use yet.</p>
     </div>
   </section>
 </main>
 
 <section class="contact" aria-labelledby="contact-h">
   <div class="wrap">
-    <h2 id="contact-h">Work with us</h2>
-    <p>Migrating off ingress-nginx, or changing nginx routing you can't afford to get wrong? Email us at <a href="mailto:romatrixlabs@gmail.com">romatrixlabs@gmail.com</a>, or open an issue on GitHub.</p>
-    <div class="actions">
-      <a class="btn solid" href="mailto:romatrixlabs@gmail.com">Email us</a>
-      <a class="btn ghost" href="https://github.com/romatrix-labs">Go to GitHub</a>
-    </div>
+    <h2 id="contact-h">Did a move off <span class="nb">ingress-nginx</span> break something?</h2>
+    <p>We'd like to hear what broke and how you found out. Write to <a href="mailto:romatrixlabs@gmail.com">romatrixlabs@gmail.com</a>.</p>
   </div>
 </section>
 <footer>
@@ -492,6 +533,24 @@
     b.addEventListener("click", function () { input.value = b.dataset.path; run(b.dataset.path); });
   });
   run(input.value);
+})();
+</script>
+<script>
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll(".copy"), function (b) {
+    b.addEventListener("click", function () {
+      var t = b.parentNode.querySelector(".txt"), timer;
+      function done(m) { b.textContent = m; clearTimeout(timer); timer = setTimeout(function () { b.textContent = "Copy"; }, 1800); }
+      function pick() {
+        var r = document.createRange(); r.selectNodeContents(t);
+        var g = window.getSelection(); g.removeAllRanges(); g.addRange(r);
+        var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+        done(ok ? "Copied" : "Selected");
+      }
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t.textContent).then(function () { done("Copied"); }, pick);
+      else pick();
+    });
+  });
 })();
 </script>
 </body>
